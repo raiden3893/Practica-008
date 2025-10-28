@@ -126,49 +126,44 @@ class _PokemonNamesViewState extends State<PokemonNamesView> {
                 ),
               ),
             ),
-            SizedBox(
-              height: MediaQuery.of(context).size.height -
-                  AppBar().preferredSize.height -
-                  MediaQuery.of(context).padding.top -
-                  kToolbarHeight - // Height of the search bar
-                  80, // Some extra padding
-              child: BlocBuilder<PokemonNamesBloc, PokemonNamesState>(
-                builder: (context, state) {
-                  switch (state.status) {
-                    case PokemonNamesStatus.failure:
-                      return const Center(child: Text('Failed to fetch names'));
-                    case PokemonNamesStatus.success:
-                      if (state.names.isEmpty) {
-                        return const Center(child: Text('No names'));
-                      }
-                      final filteredNames = state.names
-                          .where((name) =>
-                              name.toLowerCase().contains(_query.toLowerCase()))
-                          .toList();
-                      return ListView.builder(
-                        itemBuilder: (BuildContext context, int index) {
-                          return ListTile(
-                            title: Text(filteredNames[index]),
-                            onTap: () {
-                              unawaited(
-                                Navigator.of(context).push<void>(
-                                  MaterialPageRoute(
-                                    builder: (context) => CardsPage(
-                                      pokemonName: filteredNames[index],
-                                    ),
+            BlocBuilder<PokemonNamesBloc, PokemonNamesState>(
+              builder: (context, state) {
+                switch (state.status) {
+                  case PokemonNamesStatus.failure:
+                    return const Center(child: Text('Failed to fetch names'));
+                  case PokemonNamesStatus.success:
+                    if (state.names.isEmpty) {
+                      return const Center(child: Text('No names'));
+                    }
+                    final filteredNames = state.names
+                        .where((name) =>
+                            name.toLowerCase().contains(_query.toLowerCase()))
+                        .toList();
+                    return ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (BuildContext context, int index) {
+                        return ListTile(
+                          title: Text(filteredNames[index]),
+                          onTap: () {
+                            unawaited(
+                              Navigator.of(context).push<void>(
+                                MaterialPageRoute(
+                                  builder: (context) => CardsPage(
+                                    pokemonName: filteredNames[index],
                                   ),
                                 ),
-                              );
-                            },
-                          );
-                        },
-                        itemCount: filteredNames.length,
-                      );
-                    case PokemonNamesStatus.initial:
-                      return const Center(child: CircularProgressIndicator());
-                  }
-                },
-              ),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                      itemCount: filteredNames.length,
+                    );
+                  case PokemonNamesStatus.initial:
+                    return const Center(child: CircularProgressIndicator());
+                }
+              },
             ),
           ],
         ),
