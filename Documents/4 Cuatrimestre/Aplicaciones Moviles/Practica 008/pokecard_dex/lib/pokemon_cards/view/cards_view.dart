@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pokecard_dex/pokemon_cards/bloc/pokemon_card_bloc.dart';
 import 'package:pokecard_dex/pokemon_cards/data/repositories/pokemon_card_repository_impl.dart';
+import 'package:pokecard_dex/pokemon_cards/view/card_detail_view.dart';
 import 'package:pokecard_dex/pokemon_cards/widgets/bottom_loader.dart';
 import 'package:pokecard_dex/pokemon_cards/widgets/card_list_item.dart';
 
@@ -60,7 +61,15 @@ class _CardsViewState extends State<CardsView> {
                 itemBuilder: (BuildContext context, int index) {
                   return index >= state.cards.length
                       ? const BottomLoader()
-                      : CardListItem(card: state.cards[index]);
+                      : GestureDetector(
+                          onTap: () => Navigator.of(context).push<void>(
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  CardDetailPage(card: state.cards[index]),
+                            ),
+                          ),
+                          child: CardListItem(card: state.cards[index]),
+                        );
                 },
               );
             case PokemonCardStatus.initial:
