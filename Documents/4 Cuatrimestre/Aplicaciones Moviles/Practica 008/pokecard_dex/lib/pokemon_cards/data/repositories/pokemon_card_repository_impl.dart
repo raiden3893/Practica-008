@@ -20,6 +20,7 @@ class PokemonCardRepositoryImpl implements PokemonCardRepository {
     required int page,
     int pageSize = 5,
     String? name,
+    String? type,
   }) async {
     try {
       final response = await _dio.get(
@@ -28,7 +29,8 @@ class PokemonCardRepositoryImpl implements PokemonCardRepository {
           'page': page,
           'pageSize': pageSize,
           'orderBy': 'name',
-          if (name != null) 'q': 'name:"$name*"'
+          if (name != null) 'q': 'name:"$name*"',
+          if (type != null) 'q': 'types:$type'
         },
       );
 

@@ -39,6 +39,7 @@ class PokemonCardBloc extends Bloc<PokemonCardEvent, PokemonCardState> {
         final cards = await _pokemonCardRepository.getCards(
           page: _currentPage,
           name: event.name,
+          type: event.type,
         );
         _currentPage++;
         return emit(
@@ -53,6 +54,7 @@ class PokemonCardBloc extends Bloc<PokemonCardEvent, PokemonCardState> {
       final cards = await _pokemonCardRepository.getCards(
         page: _currentPage,
         name: event.name,
+        type: event.type,
       );
       _currentPage++;
       if (cards.isEmpty) {

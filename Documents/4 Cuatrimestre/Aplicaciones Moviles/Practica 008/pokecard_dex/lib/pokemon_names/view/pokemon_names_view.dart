@@ -20,44 +20,151 @@ class PokemonNamesPage extends StatelessWidget {
   }
 }
 
-class PokemonNamesView extends StatelessWidget {
+class PokemonNamesView extends StatefulWidget {
   const PokemonNamesView({super.key});
+
+  @override
+  State<PokemonNamesView> createState() => _PokemonNamesViewState();
+}
+
+class _PokemonNamesViewState extends State<PokemonNamesView> {
+  final _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.addListener(() {
+      setState(() {
+        _query = _searchController.text;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Pokémon Names')),
-      body: BlocBuilder<PokemonNamesBloc, PokemonNamesState>(
-        builder: (context, state) {
-          switch (state.status) {
-            case PokemonNamesStatus.failure:
-              return const Center(child: Text('Failed to fetch names'));
-            case PokemonNamesStatus.success:
-              if (state.names.isEmpty) {
-                return const Center(child: Text('No names'));
-              }
-              return ListView.builder(
-                itemBuilder: (BuildContext context, int index) {
-                  return ListTile(
-                    title: Text(state.names[index]),
-                    onTap: () {
-                      unawaited(
-                        Navigator.of(context).push<void>(
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                CardsPage(pokemonName: state.names[index]),
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                },
-                itemCount: state.names.length,
-              );
-            case PokemonNamesStatus.initial:
-              return const Center(child: CircularProgressIndicator());
-          }
-        },
+      appBar: AppBar(
+        title: const Text('Pokémon Names'),
+      ),
+      drawer: Drawer(
+        child: ListView(
+          children: [
+            const DrawerHeader(
+              decoration: BoxDecoration(
+                color: Colors.blue,
+              ),
+              child: Text('Types'),
+            ),
+            ListTile(
+              title: const Text('Fire'),
+              onTap: () {
+                unawaited(
+                  Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (context) => const CardsPage(type: 'Fire'),
+                    ),
+                  ),
+                );
+              },
+            ),
+            ListTile(
+              title: const Text('Water'),
+              onTap: () {
+                unawaited(
+                  Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (context) => const CardsPage(type: 'Water'),
+                    ),
+                  ),
+                );
+              },
+            ),
+            ListTile(
+              title: const Text('Lightning'),
+              onTap: () {
+                unawaited(
+                  Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (context) => const CardsPage(type: 'Lightning'),
+                    ),
+                  ),
+                );
+              },
+            ),
+            ListTile(
+              title: const Text('Darkness'),
+              onTap: () {
+                unawaited(
+                  Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (context) => const CardsPage(type: 'Darkness'),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: TextField(
+              controller: _searchController,
+              decoration: const InputDecoration(
+                labelText: 'Search',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ),
+          Expanded(
+            child: BlocBuilder<PokemonNamesBloc, PokemonNamesState>(
+              builder: (context, state) {
+                switch (state.status) {
+                  case PokemonNamesStatus.failure:
+                    return const Center(child: Text('Failed to fetch names'));
+                  case PokemonNamesStatus.success:
+                    if (state.names.isEmpty) {
+                      return const Center(child: Text('No names'));
+                    }
+                    final filteredNames = state.names
+                        .where((name) =>
+                            name.toLowerCase().contains(_query.toLowerCase()))
+                        .toList();
+                    return ListView.builder(
+                      itemBuilder: (BuildContext context, int index) {
+                        return ListTile(
+                          title: Text(filteredNames[index]),
+                          onTap: () {
+                            unawaited(
+                              Navigator.of(context).push<void>(
+                                MaterialPageRoute(
+                                  builder: (context) => CardsPage(
+                                    pokemonName: filteredNames[index],
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                      itemCount: filteredNames.length,
+                    );
+                  case PokemonNamesStatus.initial:
+                    return const Center(child: CircularProgressIndicator());
+                }
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

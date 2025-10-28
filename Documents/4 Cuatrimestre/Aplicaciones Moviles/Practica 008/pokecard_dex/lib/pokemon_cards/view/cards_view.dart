@@ -7,25 +7,32 @@ import 'package:pokecard_dex/pokemon_cards/widgets/bottom_loader.dart';
 import 'package:pokecard_dex/pokemon_cards/widgets/card_list_item.dart';
 
 class CardsPage extends StatelessWidget {
-  const CardsPage({required this.pokemonName, super.key});
+  const CardsPage({this.pokemonName, this.type, super.key});
 
-  final String pokemonName;
+  final String? pokemonName;
+  final String? type;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => PokemonCardBloc(
         pokemonCardRepository: PokemonCardRepositoryImpl(),
-      )..add(CardsFetched(name: pokemonName)),
-      child: CardsView(pokemonName: pokemonName),
+      )..add(CardsFetched(name: pokemonName, type: type)),
+      child: CardsView(
+        title: pokemonName ?? type ?? 'PokéCard Dex',
+        name: pokemonName,
+        type: type,
+      ),
     );
   }
 }
 
 class CardsView extends StatefulWidget {
-  const CardsView({required this.pokemonName, super.key});
+  const CardsView({required this.title, this.name, this.type, super.key});
 
-  final String pokemonName;
+  final String title;
+  final String? name;
+  final String? type;
 
   @override
   State<CardsView> createState() => _CardsViewState();
@@ -43,7 +50,7 @@ class _CardsViewState extends State<CardsView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.pokemonName)),
+      appBar: AppBar(title: Text(widget.title)),
       body: BlocBuilder<PokemonCardBloc, PokemonCardState>(
         builder: (context, state) {
           switch (state.status) {
@@ -92,7 +99,7 @@ class _CardsViewState extends State<CardsView> {
     if (_isBottom) {
       context
           .read<PokemonCardBloc>()
-          .add(CardsFetched(name: widget.pokemonName));
+          .add(CardsFetched(name: widget.name, type: widget.type));
     }
   }
 

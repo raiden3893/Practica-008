@@ -5,10 +5,11 @@ abstract class PokemonCardEvent extends Equatable {
 }
 
 class CardsFetched extends PokemonCardEvent {
-  const CardsFetched({this.name});
+  const CardsFetched({this.name, this.type});
 
   final String? name;
+  final String? type;
 
   @override
-  List<Object?> get props => [name];
+  List<Object?> get props => [name, type];
 }

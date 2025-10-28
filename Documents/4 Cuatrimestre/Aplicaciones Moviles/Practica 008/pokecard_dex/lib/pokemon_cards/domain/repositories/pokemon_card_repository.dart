@@ -5,5 +5,6 @@ abstract class PokemonCardRepository {
     required int page,
     int pageSize = 5,
     String? name,
+    String? type,
   });
 }
