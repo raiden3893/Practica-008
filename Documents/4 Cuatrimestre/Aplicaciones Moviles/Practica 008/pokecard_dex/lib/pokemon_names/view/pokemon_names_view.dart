@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pokecard_dex/pokemon_cards/data/repositories/pokemon_card_repository_impl.dart';
 import 'package:pokecard_dex/pokemon_cards/view/cards_view.dart';
 import 'package:pokecard_dex/pokemon_names/bloc/pokemon_names_bloc.dart';
-import 'package:pokecard_dex/pokemon_names/data/repositories/pokemon_names_repository_impl.dart';
 
 class PokemonNamesPage extends StatelessWidget {
   const PokemonNamesPage({super.key});
@@ -13,8 +13,8 @@ class PokemonNamesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => PokemonNamesBloc(
-        pokemonNamesRepository: PokemonNamesRepositoryImpl(),
-      )..add(PokemonNamesFetched()),
+        pokemonCardRepository: PokemonCardRepositoryImpl(),
+      )..add(const PokemonNamesFetched()),
       child: const PokemonNamesView(),
     );
   }
@@ -37,6 +37,7 @@ class _PokemonNamesViewState extends State<PokemonNamesView> {
     _searchController.addListener(() {
       setState(() {
         _query = _searchController.text;
+        context.read<PokemonNamesBloc>().add(PokemonNamesFetched(query: _query));
       });
     });
   }
@@ -135,22 +136,18 @@ class _PokemonNamesViewState extends State<PokemonNamesView> {
                     if (state.names.isEmpty) {
                       return const Center(child: Text('No names'));
                     }
-                    final filteredNames = state.names
-                        .where((name) =>
-                            name.toLowerCase().contains(_query.toLowerCase()))
-                        .toList();
                     return ListView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemBuilder: (BuildContext context, int index) {
                         return ListTile(
-                          title: Text(filteredNames[index]),
+                          title: Text(state.names[index]),
                           onTap: () {
                             unawaited(
                               Navigator.of(context).push<void>(
                                 MaterialPageRoute(
                                   builder: (context) => CardsPage(
-                                    pokemonName: filteredNames[index],
+                                    pokemonName: state.names[index],
                                   ),
                                 ),
                               ),
@@ -158,7 +155,7 @@ class _PokemonNamesViewState extends State<PokemonNamesView> {
                           },
                         );
                       },
-                      itemCount: filteredNames.length,
+                      itemCount: state.names.length,
                     );
                   case PokemonNamesStatus.initial:
                     return const Center(child: CircularProgressIndicator());

@@ -36,7 +36,7 @@ class _CardDetailViewState extends State<CardDetailView> {
   @override
   Widget build(BuildContext context) {
     const cardBackUrl =
-        'https://www.nicepng.com/png/full/1-12800_pokemon-card-back-png-pokemon-card-backside.png';
+        'https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png';
 
     return GestureDetector(
       onTap: _flipCard,
