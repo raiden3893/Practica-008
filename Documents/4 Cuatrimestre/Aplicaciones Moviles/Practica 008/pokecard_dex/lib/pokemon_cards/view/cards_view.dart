@@ -97,9 +97,9 @@ class _CardsViewState extends State<CardsView> {
 
   void _onScroll() {
     if (_isBottom) {
-      context
-          .read<PokemonCardBloc>()
-          .add(CardsFetched(name: widget.name, type: widget.type));
+      context.read<PokemonCardBloc>().add(
+        CardsFetched(name: widget.name, type: widget.type),
+      );
     }
   }
 

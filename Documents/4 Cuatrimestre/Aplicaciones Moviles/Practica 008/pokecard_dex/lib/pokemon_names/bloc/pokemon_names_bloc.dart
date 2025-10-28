@@ -7,8 +7,8 @@ part 'pokemon_names_state.dart';
 
 class PokemonNamesBloc extends Bloc<PokemonNamesEvent, PokemonNamesState> {
   PokemonNamesBloc({required PokemonCardRepository pokemonCardRepository})
-      : _pokemonCardRepository = pokemonCardRepository,
-        super(const PokemonNamesState()) {
+    : _pokemonCardRepository = pokemonCardRepository,
+      super(const PokemonNamesState()) {
     on<PokemonNamesFetched>(_onPokemonNamesFetched);
   }
 

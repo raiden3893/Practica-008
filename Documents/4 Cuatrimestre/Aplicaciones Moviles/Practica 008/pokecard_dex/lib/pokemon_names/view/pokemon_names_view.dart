@@ -37,7 +37,9 @@ class _PokemonNamesViewState extends State<PokemonNamesView> {
     _searchController.addListener(() {
       setState(() {
         _query = _searchController.text;
-        context.read<PokemonNamesBloc>().add(PokemonNamesFetched(query: _query));
+        context.read<PokemonNamesBloc>().add(
+          PokemonNamesFetched(query: _query),
+        );
       });
     });
   }

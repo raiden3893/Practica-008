@@ -18,8 +18,8 @@ EventTransformer<E> throttleDroppable<E>(Duration duration) {
 
 class PokemonCardBloc extends Bloc<PokemonCardEvent, PokemonCardState> {
   PokemonCardBloc({required PokemonCardRepository pokemonCardRepository})
-      : _pokemonCardRepository = pokemonCardRepository,
-        super(const PokemonCardState()) {
+    : _pokemonCardRepository = pokemonCardRepository,
+      super(const PokemonCardState()) {
     on<CardsFetched>(
       _onCardsFetched,
       transformer: throttleDroppable(_throttleDuration),

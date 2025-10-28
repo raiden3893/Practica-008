@@ -5,7 +5,8 @@ import 'package:pokecard_dex/pokemon_cards/domain/repositories/pokemon_card_repo
 
 class PokemonCardRepositoryImpl implements PokemonCardRepository {
   PokemonCardRepositoryImpl({Dio? dio})
-      : _dio = dio ??
+    : _dio =
+          dio ??
           Dio(
             BaseOptions(
               headers: {'X-Api-Key': '4b042390-11f3-4aee-ae49-603dc23a272f'},
@@ -30,7 +31,7 @@ class PokemonCardRepositoryImpl implements PokemonCardRepository {
           'pageSize': pageSize,
           'orderBy': 'name',
           if (name != null) 'q': 'name:"$name*"',
-          if (type != null) 'q': 'types:$type'
+          if (type != null) 'q': 'types:$type',
         },
       );
 
