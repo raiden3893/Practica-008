@@ -1,11 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pokecard_dex/pokemon_cards/bloc/pokemon_card_bloc.dart';
+import 'package:pokecard_dex/pokemon_cards/data/repositories/pokemon_card_repository_impl.dart';
 import 'package:pokecard_dex/pokemon_cards/widgets/bottom_loader.dart';
 import 'package:pokecard_dex/pokemon_cards/widgets/card_list_item.dart';
 
+class CardsPage extends StatelessWidget {
+  const CardsPage({required this.pokemonName, super.key});
+
+  final String pokemonName;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => PokemonCardBloc(
+        pokemonCardRepository: PokemonCardRepositoryImpl(),
+      )..add(CardsFetched(name: pokemonName)),
+      child: CardsView(pokemonName: pokemonName),
+    );
+  }
+}
+
 class CardsView extends StatefulWidget {
-  const CardsView({super.key});
+  const CardsView({required this.pokemonName, super.key});
+
+  final String pokemonName;
 
   @override
   State<CardsView> createState() => _CardsViewState();
@@ -23,7 +42,7 @@ class _CardsViewState extends State<CardsView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('PokéCard Dex')),
+      appBar: AppBar(title: Text(widget.pokemonName)),
       body: BlocBuilder<PokemonCardBloc, PokemonCardState>(
         builder: (context, state) {
           switch (state.status) {
@@ -61,7 +80,11 @@ class _CardsViewState extends State<CardsView> {
   }
 
   void _onScroll() {
-    if (_isBottom) context.read<PokemonCardBloc>().add(CardsFetched());
+    if (_isBottom) {
+      context
+          .read<PokemonCardBloc>()
+          .add(CardsFetched(name: widget.pokemonName));
+    }
   }
 
   bool get _isBottom {

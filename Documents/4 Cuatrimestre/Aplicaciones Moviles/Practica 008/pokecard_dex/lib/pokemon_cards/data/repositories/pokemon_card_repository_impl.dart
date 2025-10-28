@@ -4,7 +4,13 @@ import 'package:pokecard_dex/pokemon_cards/domain/entities/pokemon_card.dart';
 import 'package:pokecard_dex/pokemon_cards/domain/repositories/pokemon_card_repository.dart';
 
 class PokemonCardRepositoryImpl implements PokemonCardRepository {
-  PokemonCardRepositoryImpl({Dio? dio}) : _dio = dio ?? Dio();
+  PokemonCardRepositoryImpl({Dio? dio})
+      : _dio = dio ??
+          Dio(
+            BaseOptions(
+              headers: {'X-Api-Key': '4b042390-11f3-4aee-ae49-603dc23a272f'},
+            ),
+          );
 
   final Dio _dio;
   final String _baseUrl = 'https://api.pokemontcg.io/v2';
@@ -12,7 +18,8 @@ class PokemonCardRepositoryImpl implements PokemonCardRepository {
   @override
   Future<List<PokemonCard>> getCards({
     required int page,
-    int pageSize = 20,
+    int pageSize = 5,
+    String? name,
   }) async {
     try {
       final response = await _dio.get(
@@ -21,6 +28,7 @@ class PokemonCardRepositoryImpl implements PokemonCardRepository {
           'page': page,
           'pageSize': pageSize,
           'orderBy': 'name',
+          if (name != null) 'q': 'name:"$name*"'
         },
       );
 

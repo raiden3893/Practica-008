@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pokecard_dex/l10n/l10n.dart';
-import 'package:pokecard_dex/pokemon_cards/view/cards_view.dart';
+import 'package:pokecard_dex/pokemon_names/view/pokemon_names_view.dart';
 
 export 'view/app.dart';
 
@@ -18,7 +18,8 @@ class App extends StatelessWidget {
       ),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const CardsView(), // <--- AQUÍ ESTÁ EL CAMBIO
+      home: const PokemonNamesPage(),
     );
   }
 }
+

@@ -18,8 +18,8 @@ EventTransformer<E> throttleDroppable<E>(Duration duration) {
 
 class PokemonCardBloc extends Bloc<PokemonCardEvent, PokemonCardState> {
   PokemonCardBloc({required PokemonCardRepository pokemonCardRepository})
-    : _pokemonCardRepository = pokemonCardRepository,
-      super(const PokemonCardState()) {
+      : _pokemonCardRepository = pokemonCardRepository,
+        super(const PokemonCardState()) {
     on<CardsFetched>(
       _onCardsFetched,
       transformer: throttleDroppable(_throttleDuration),
@@ -36,7 +36,10 @@ class PokemonCardBloc extends Bloc<PokemonCardEvent, PokemonCardState> {
     if (state.hasReachedMax) return;
     try {
       if (state.status == PokemonCardStatus.initial) {
-        final cards = await _pokemonCardRepository.getCards(page: _currentPage);
+        final cards = await _pokemonCardRepository.getCards(
+          page: _currentPage,
+          name: event.name,
+        );
         _currentPage++;
         return emit(
           state.copyWith(
@@ -47,7 +50,10 @@ class PokemonCardBloc extends Bloc<PokemonCardEvent, PokemonCardState> {
         );
       }
 
-      final cards = await _pokemonCardRepository.getCards(page: _currentPage);
+      final cards = await _pokemonCardRepository.getCards(
+        page: _currentPage,
+        name: event.name,
+      );
       _currentPage++;
       if (cards.isEmpty) {
         emit(state.copyWith(hasReachedMax: true));
