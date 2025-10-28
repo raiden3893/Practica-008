@@ -36,7 +36,7 @@ class _CardDetailViewState extends State<CardDetailView> {
   @override
   Widget build(BuildContext context) {
     const cardBackUrl =
-        'https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/4722c13c-a31f-41ed-8268-d0699030a5e4/da35y5z-295a8387-6469-46ab-8153-4b31103453d5.png/v1/fill/w_1024,h_1426,strp/pokemon_card_backside_in_high_resolution_by_atomicmonkeytcg_da35y5z-fullview.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIZzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9MTQyNiIsInBhdGgiOiJcL2ZcLzQ3MjJjMTNjLWEzMWYtNDFlZC04MjY4LWQwNjk5MDMwYTVlNFwvZGEzNXk1ei0yOTVhODM4Ny02NDY5LTQ2YWItODE1My00YjMxMTAzNDUzZDUucG5nIiwid2lkdGgiOiI8PTEwMjQifV1dLCJhdWQiOlsidXJuOnNlcnZpY2U6aW1hZ2Uub3BlcmF0aW9ucyJdfQ.xR1_oN8B4_aA9a2zVd5p-i-1-s_Uj3gXJ4a-5aZtJ1I';
+        'https://www.nicepng.com/png/full/1-12800_pokemon-card-back-png-pokemon-card-backside.png';
 
     return GestureDetector(
       onTap: _flipCard,
