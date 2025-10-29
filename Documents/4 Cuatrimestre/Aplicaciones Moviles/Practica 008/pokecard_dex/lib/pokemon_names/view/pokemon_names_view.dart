@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pokecard_dex/pokemon_cards/data/repositories/pokemon_card_repository_impl.dart';
 import 'package:pokecard_dex/pokemon_cards/view/cards_view.dart';
 import 'package:pokecard_dex/pokemon_names/bloc/pokemon_names_bloc.dart';
 
@@ -11,12 +10,7 @@ class PokemonNamesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => PokemonNamesBloc(
-        pokemonCardRepository: PokemonCardRepositoryImpl(),
-      )..add(const PokemonNamesFetched()),
-      child: const PokemonNamesView(),
-    );
+    return const PokemonNamesView();
   }
 }
 
@@ -29,24 +23,27 @@ class PokemonNamesView extends StatefulWidget {
 
 class _PokemonNamesViewState extends State<PokemonNamesView> {
   final _searchController = TextEditingController();
-  String _query = '';
+  Timer? _debounce;
 
   @override
   void initState() {
     super.initState();
-    _searchController.addListener(() {
-      setState(() {
-        _query = _searchController.text;
-        context.read<PokemonNamesBloc>().add(
-          PokemonNamesFetched(query: _query),
-        );
-      });
+    _searchController.addListener(_onSearchChanged);
+  }
+
+  void _onSearchChanged() {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      context.read<PokemonNamesBloc>().add(
+        PokemonNamesFetched(query: _searchController.text),
+      );
     });
   }
 
   @override
   void dispose() {
     _searchController.dispose();
+    _debounce?.cancel();
     super.dispose();
   }
 
@@ -131,25 +128,26 @@ class _PokemonNamesViewState extends State<PokemonNamesView> {
             ),
             BlocBuilder<PokemonNamesBloc, PokemonNamesState>(
               builder: (context, state) {
-                switch (state.status) {
-                  case PokemonNamesStatus.failure:
-                    return const Center(child: Text('Failed to fetch names'));
-                  case PokemonNamesStatus.success:
-                    if (state.names.isEmpty) {
-                      return const Center(child: Text('No names'));
-                    }
-                    return ListView.builder(
+                if (state.status == PokemonNamesStatus.failure) {
+                  return const Center(child: Text('Failed to fetch names'));
+                }
+                if (state.filteredNames.isEmpty && state.status != PokemonNamesStatus.loading) {
+                  return const Center(child: Text('No names'));
+                }
+                return Stack(
+                  children: [
+                    ListView.builder(
                       shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
+                      physics: const NeverScrollableScrollablePhysics(),
                       itemBuilder: (BuildContext context, int index) {
                         return ListTile(
-                          title: Text(state.names[index]),
+                          title: Text(state.filteredNames[index]),
                           onTap: () {
                             unawaited(
                               Navigator.of(context).push<void>(
                                 MaterialPageRoute(
                                   builder: (context) => CardsPage(
-                                    pokemonName: state.names[index],
+                                    pokemonName: state.filteredNames[index],
                                   ),
                                 ),
                               ),
@@ -157,11 +155,18 @@ class _PokemonNamesViewState extends State<PokemonNamesView> {
                           },
                         );
                       },
-                      itemCount: state.names.length,
-                    );
-                  case PokemonNamesStatus.initial:
-                    return const Center(child: CircularProgressIndicator());
-                }
+                      itemCount: state.filteredNames.length,
+                    ),
+                    if (state.status == PokemonNamesStatus.loading) ...[
+                      const Positioned(
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
+                    ],
+                  ],
+                );
               },
             ),
           ],

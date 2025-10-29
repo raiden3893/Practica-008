@@ -18,16 +18,22 @@ class PokemonNamesBloc extends Bloc<PokemonNamesEvent, PokemonNamesState> {
     PokemonNamesFetched event,
     Emitter<PokemonNamesState> emit,
   ) async {
-    try {
-      final cards = await _pokemonCardRepository.getCards(
-        page: 1,
-        name: event.query,
-        pageSize: 250, // Fetch a larger number to get more names
-      );
-      final names = cards.map((card) => card.name).toSet().toList();
-      emit(state.copyWith(status: PokemonNamesStatus.success, names: names));
-    } catch (e) {
-      emit(state.copyWith(status: PokemonNamesStatus.failure));
+    if (state.allNames.isEmpty) {
+      emit(state.copyWith(status: PokemonNamesStatus.loading));
+      try {
+        final allNames = await _pokemonCardRepository.getAllPokemonNames();
+        emit(state.copyWith(status: PokemonNamesStatus.success, allNames: allNames));
+      } catch (e) {
+        emit(state.copyWith(status: PokemonNamesStatus.failure));
+        return;
+      }
     }
+
+    final query = event.query?.toLowerCase() ?? '';
+    final filteredNames = state.allNames.where(
+      (name) => name.toLowerCase().contains(query),
+    ).toList();
+
+    emit(state.copyWith(status: PokemonNamesStatus.success, filteredNames: filteredNames));
   }
 }

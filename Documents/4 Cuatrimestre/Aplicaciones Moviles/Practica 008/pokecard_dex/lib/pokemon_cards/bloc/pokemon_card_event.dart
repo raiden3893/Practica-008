@@ -13,3 +13,13 @@ class CardsFetched extends PokemonCardEvent {
   @override
   List<Object?> get props => [name, type];
 }
+
+class CardsRefreshed extends PokemonCardEvent {
+  const CardsRefreshed({this.name, this.type});
+
+  final String? name;
+  final String? type;
+
+  @override
+  List<Object?> get props => [name, type];
+}

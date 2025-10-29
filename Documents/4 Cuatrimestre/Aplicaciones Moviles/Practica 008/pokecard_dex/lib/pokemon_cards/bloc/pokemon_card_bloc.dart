@@ -24,6 +24,10 @@ class PokemonCardBloc extends Bloc<PokemonCardEvent, PokemonCardState> {
       _onCardsFetched,
       transformer: throttleDroppable(_throttleDuration),
     );
+    on<CardsRefreshed>(
+      _onCardsRefreshed,
+      transformer: throttleDroppable(_throttleDuration),
+    );
   }
 
   final PokemonCardRepository _pokemonCardRepository;
@@ -72,4 +76,14 @@ class PokemonCardBloc extends Bloc<PokemonCardEvent, PokemonCardState> {
       emit(state.copyWith(status: PokemonCardStatus.failure));
     }
   }
+
+  Future<void> _onCardsRefreshed(
+    CardsRefreshed event,
+    Emitter<PokemonCardState> emit,
+  ) async {
+    _currentPage = 1;
+    emit(const PokemonCardState()); // Reset to initial state
+    add(CardsFetched(name: event.name, type: event.type)); // Fetch first page
+  }
 }
+

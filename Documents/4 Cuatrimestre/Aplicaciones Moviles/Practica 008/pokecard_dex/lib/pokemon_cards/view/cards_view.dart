@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pokecard_dex/pokemon_cards/bloc/pokemon_card_bloc.dart';
-import 'package:pokecard_dex/pokemon_cards/data/repositories/pokemon_card_repository_impl.dart';
 import 'package:pokecard_dex/pokemon_cards/view/card_detail_view.dart';
 import 'package:pokecard_dex/pokemon_cards/widgets/bottom_loader.dart';
 import 'package:pokecard_dex/pokemon_cards/widgets/card_list_item.dart';
+import 'package:pokecard_dex/pokemon_names/bloc/pokemon_names_bloc.dart';
 
 class CardsPage extends StatelessWidget {
   const CardsPage({this.pokemonName, this.type, super.key});
@@ -14,15 +14,11 @@ class CardsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => PokemonCardBloc(
-        pokemonCardRepository: PokemonCardRepositoryImpl(),
-      )..add(CardsFetched(name: pokemonName, type: type)),
-      child: CardsView(
-        title: pokemonName ?? type ?? 'PokéCard Dex',
-        name: pokemonName,
-        type: type,
-      ),
+    context.read<PokemonCardBloc>().add(CardsFetched(name: pokemonName, type: type));
+    return CardsView(
+      title: pokemonName ?? type ?? 'PokéCard Dex',
+      name: pokemonName,
+      type: type,
     );
   }
 }
@@ -83,6 +79,14 @@ class _CardsViewState extends State<CardsView> {
               return const Center(child: CircularProgressIndicator());
           }
         },
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          context.read<PokemonCardBloc>().add(CardsRefreshed(name: widget.name, type: widget.type));
+          context.read<PokemonNamesBloc>().add(const PokemonNamesFetched());
+        },
+        child: const Icon(Icons.refresh),
       ),
     );
   }

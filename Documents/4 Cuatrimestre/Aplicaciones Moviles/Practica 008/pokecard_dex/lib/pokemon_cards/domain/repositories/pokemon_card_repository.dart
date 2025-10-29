@@ -7,4 +7,6 @@ abstract class PokemonCardRepository {
     String? name,
     String? type,
   });
+
+  Future<List<String>> getAllPokemonNames();
 }
